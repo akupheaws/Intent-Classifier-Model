@@ -1,29 +1,45 @@
 # Intent Classifier Model
 
-This small project demonstrates:
-- Training a tiny text classifier.
-- Saving the model artifact.
-- Serving predictions via a Flask API (`/predict`).
+This demo trains a text classifier on five examples and serves predictions with Flask. The possible labels are `greeting`, `question`, `complaint` and `praise`.
 
-## Quick start (local)
-1. Create a virtualenv and install:
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
+## Run locally
 
-2. Train the model:
-    python model/train.py
-    This will create `model/artifacts/intent_model.pkl`.
+From the repository root, create a virtual environment and train the model before starting Flask. The app loads `model/artifacts/intent_model.pkl` at startup.
 
-3. Run the API:
-    python app.py
-    The API will be available at http://127.0.0.1:6000
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python model/train.py
+python -m flask --app app run --host 127.0.0.1 --port 6000
+```
 
-4. Example request:
-    curl -X POST http://127.0.0.1:6000/predict -H "Content-Type: application/json" -d '{"text":"I want to cancel my subscription"}'
+## Check the API
 
-    Response:
-    {
-        "intent": "complaint",
-        "probabilities": {"complaint": 0.85, "question": 0.05, ...}
-    }
+In a second terminal, check that the app is running.
+
+```sh
+curl -sS http://127.0.0.1:6000/health
+```
+
+Expected response
+
+```json
+{"status":"ok"}
+```
+
+Send a JSON object with a string in the `text` field.
+
+```sh
+curl -sS http://127.0.0.1:6000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"cancel my subscription"}'
+```
+
+Example response
+
+```json
+{"intent":"complaint"}
+```
+
+The endpoint returns only the predicted label. This example uses a training phrase, so it does not measure performance on new text.
